@@ -9,22 +9,25 @@ import { LanguageProvider } from './context/LanguageContext.jsx';
 import { UserProvider } from './context/UserContext.jsx';
 import { LoaderProvider } from './context/LoaderContext.jsx';
 import { PrefetchProvider } from "./context/PrefetchContext.jsx";
+import { WishlistProvider } from './context/WishlistContext.jsx';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-  <LoaderProvider>
-  <PrefetchProvider>
-  <UserProvider>
-  <LanguageProvider>
-  <OrderProvider>
-    <StrictMode>
-      <App />
-      <Toaster position="bottom-center" />
-    </StrictMode>
-  </OrderProvider>
-  </LanguageProvider>
-  </UserProvider>
-  </PrefetchProvider>
-  </LoaderProvider>
+    <LoaderProvider>
+      <PrefetchProvider>
+        <UserProvider>
+          <LanguageProvider>
+            <OrderProvider>
+              <WishlistProvider>
+                <StrictMode>
+                  <App />
+                  <Toaster position="bottom-center" />
+                </StrictMode>
+              </WishlistProvider>
+            </OrderProvider>
+          </LanguageProvider>
+        </UserProvider>
+      </PrefetchProvider>
+    </LoaderProvider>
   </BrowserRouter>
 )
