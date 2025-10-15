@@ -1,25 +1,57 @@
-import "./MyAccountMobileMenuItem.css"
-import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useNavigate } from "react-router-dom";
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import { useNavigation } from '@react-navigation/native';
 
 export default function MyAccountMobileMenuItem({ title, subtitle, path }) {
-    const navigate = useNavigate();
+    const navigation = useNavigation();
 
     const handleNavigate = () => {
-        navigate(path);
+        if (path) {
+            navigation.navigate(path);
+        }
     };
 
     return (
-        <div
-            className="my-account-mobile-menu-item-container"
-            onClick={handleNavigate}
+        <TouchableOpacity
+            style={styles.container}
+            onPress={handleNavigate}
         >
-            <div className="my-account-mobile-menu-text-container">
-                <h3 className="my-account-mobile-menu-section-title">{title}</h3>
-                <p className="my-account-mobile-menu-section-subtitle">{subtitle}</p>
-            </div>
-            <FontAwesomeIcon className="chevron-toggle" icon={faChevronRight} />
-        </div>
+            <View style={styles.textContainer}>
+                <Text style={styles.title}>{title}</Text>
+                {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+            </View>
+            <Icon name="chevron-right" style={styles.chevron} />
+        </TouchableOpacity>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: 15,
+        paddingHorizontal: 20,
+        backgroundColor: '#fff',
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
+    },
+    textContainer: {
+        flex: 1,
+    },
+    title: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#333',
+    },
+    subtitle: {
+        fontSize: 14,
+        color: '#666',
+        marginTop: 2,
+    },
+    chevron: {
+        fontSize: 16,
+        color: '#ccc',
+    },
+});

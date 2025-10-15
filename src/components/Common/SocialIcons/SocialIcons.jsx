@@ -1,31 +1,48 @@
-import { Link } from "react-router";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faFacebookF, faInstagram, faXTwitter, faYoutube } from "@fortawesome/free-brands-svg-icons";
-import "./SocialIcons.css";
+import { View, TouchableOpacity, Linking, StyleSheet } from "react-native";
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 export default function SocialIcons({ type, type2, type3 }) {
+    const openLink = (url) => {
+        Linking.openURL(url).catch(err => console.error("Couldn't load page", err));
+    };
+
     return (
-        <div className={`${type}`}>
-            <Link to="https://instagram.com">
-                <div className={`${type2}`}>
-                    <FontAwesomeIcon icon={faInstagram} className={`fa-brands fa-facebook-f ${type3}`} />
-                </div>
-            </Link>
-            <Link to="https://youtube.com">
-                <div className={`${type2}`}>
-                    <FontAwesomeIcon icon={faYoutube} className={`fa-brands fa-facebook-f ${type3}`} />
-                </div>
-            </Link>
-            <Link to="https://x.com">
-                <div className={`${type2}`}>
-                    <FontAwesomeIcon icon={faXTwitter} className={`fa-brands fa-facebook-f ${type3}`} />
-                </div>
-            </Link>
-            <Link to="https://facebook.com">
-                <div className={`${type2}`}>
-                    <FontAwesomeIcon icon={faFacebookF} className={`fa-brands fa-facebook-f ${type3}`} />
-                </div>
-            </Link>
-        </div>
-    )
+        <View style={styles[type]}>
+            <TouchableOpacity onPress={() => openLink("https://instagram.com")}>
+                <View style={styles[type2]}>
+                    <Icon name="instagram" style={styles[type3]} />
+                </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => openLink("https://youtube.com")}>
+                <View style={styles[type2]}>
+                    <Icon name="youtube" style={styles[type3]} />
+                </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => openLink("https://x.com")}>
+                <View style={styles[type2]}>
+                    <Icon name="twitter" style={styles[type3]} />
+                </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => openLink("https://facebook.com")}>
+                <View style={styles[type2]}>
+                    <Icon name="facebook" style={styles[type3]} />
+                </View>
+            </TouchableOpacity>
+        </View>
+    );
 }
+
+const styles = StyleSheet.create({
+    'social-container': {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    'social-logo-container': {
+        margin: 10,
+    },
+    'social-logo': {
+        fontSize: 24,
+        color: '#000',
+    },
+});

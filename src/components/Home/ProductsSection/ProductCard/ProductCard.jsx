@@ -1,98 +1,92 @@
-import "../ProductsSection.css";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCartShopping, faEye, faHeart } from '@fortawesome/free-solid-svg-icons';
-import toast, { Toaster } from 'react-hot-toast';
-import { useOrder } from "../../../../context/OrderContext";
+import { View, Text, Image, TouchableOpacity, StyleSheet } from "react-native";
+import { useNavigation } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import { useDispatch, useSelector } from 'react-redux';
+import { addItem } from "../../../../store/slices/cartSlice";
+// import { addToWishlist, removeFromWishlist } from "../../../../store/slices/wishlistSlice";
 import { useTranslation } from '../../../../hooks/useTranslations';
-import config from '../../../../config/env.config';
-import api from "../../../../utils/axiosInstance";
-import { useNavigateWithPrefetch } from "../../../../hooks/useNavigateWithPrefetch";
-import { useWishlist } from "../../../../context/WishlistContext";
 
 export default function ProductCard({ product }) {
-
-    const { addToCart } = useOrder();
+    const navigation = useNavigation();
+    const dispatch = useDispatch();
     const { t } = useTranslation();
-    const navigateWithPrefetch = useNavigateWithPrefetch();
-    const { addToWishlist, removeFromWishlist, wishlist } = useWishlist();
-    const isInWishlist = wishlist.some((item) => item._id === product._id);
 
-    const notify = () => toast.success(t('cart_add_success'));
+    // const wishlistItems = useSelector(state => state.wishlist.items);
+    // const isInWishlist = wishlistItems.some((item) => item._id === product._id);
 
     const handleNavigate = () => {
-        navigateWithPrefetch({
-            apiCall: () => api.get(`${config.API_URL}/products/${product._id}`),
-            to: `/product-detail/${product._id}`,
-        });
+        navigation.navigate('ProductDetail', { productId: product._id });
     };
 
-    const handleToggleWishlist = async () => {
-        try {
-            let success;
-            if (isInWishlist) {
-                success = await removeFromWishlist(product._id);
-                if(success) {
-                    toast.success(t('wishlist_remove_success'));
-                } else {
-                    toast.error(t("Necesitas iniciar sesión"));
-                }
-            } else {
-                success = await addToWishlist(product._id);
-                if(success) {
-                    toast.success(t('wishlist_add_success'));
-                } else {
-                    toast.error(t("Necesitas iniciar sesión"));
-                }
-            }
-        } catch (error) {
-            console.error('Error al actualizar wishlist:', error);
-            toast.error(t('wishlist_error'));
-        }
+    // const handleToggleWishlist = () => {
+    //     if (isInWishlist) {
+    //         dispatch(removeFromWishlist(product._id));
+    //     } else {
+    //         dispatch(addToWishlist(product));
+    //     }
+    // };
+
+    const handleAddToCart = () => {
+        dispatch(addItem({ product, quantity: 1 }));
     };
 
     return (
-        <article className="card-container">
-            <div className="card-content">
-                <div className="card-link" onClick={handleNavigate}>
-
-                    <img
-                        src={`${config.FILES_URL}/products/${product.image}`}
-                        alt={product.title}
-                        className="card-image"
-                    />
-                    <button
-                        className="add-icon"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            addToCart(product);
-                            notify();
-                        }}
-                    >
-                        <FontAwesomeIcon icon={faCartShopping} className="fa-solid fa-cart-shopping" />
-                    </button>
-                    <div className="card-status">{t('product_status')}</div>
-                </div>
-                <div className="card-icon-container">
-                    <div className="icon-circle" onClick={handleNavigate}>
-                        <FontAwesomeIcon icon={faEye} className="fa-regular fa-eye" />
-                    </div>
-                    <div
-                        className={`icon-circle wishlist ${isInWishlist ? 'in-wishlist' : ''}`}
-                        onClick={handleToggleWishlist}>
-                        <FontAwesomeIcon icon={faHeart} className="fa-regular fa-heart" />
-                    </div>
-                </div>
-            </div>
-            <div className="card-info card-link-bottom" onClick={handleNavigate}>
-                <h3 className="card-title">{product.title}</h3>
-                <h4 className="card-category">{product.category}</h4>
-                <h3 className="card-price">${new Intl.NumberFormat('es-AR').format(product.price)}</h3>
-            </div>
-            <Toaster
-                position="bottom-center"
-                reverseOrder={false}
-            />
-        </article>
-    )
+        <View style={styles.card}>
+            <TouchableOpacity onPress={handleNavigate} style={styles.touchableArea}>
+                <Image source={{ uri : product.image}} style={styles.image} />
+                <View style={styles.infoContainer}>
+                    <Text style={styles.title} numberOfLines={1}>{product.title}</Text>
+                    <Text style={styles.price}>${product.price}</Text>
+                </View>
+            </TouchableOpacity>
+            {/* <View style={styles.actionsContainer}>
+                <TouchableOpacity style={styles.iconButton}>
+                    <Icon name={isInWishlist ? "heart" : "heart-o"} size={22} color={isInWishlist ? "#D9534F" : "#555"} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={handleAddToCart} style={styles.iconButton}>
+                    <Icon name="shopping-cart" size={22} color="#555" />
+                </TouchableOpacity>
+            </View> */}
+        </View>
+    );
 }
+
+const styles = StyleSheet.create({
+    card: {
+        flex: 1,
+        maxWidth: '48%',
+        margin: '1%',
+        backgroundColor: '#fff',
+        borderRadius: 8,
+        overflow: 'hidden',
+        elevation: 3,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 2,
+        borderWidth: 1,
+        borderColor: '#f2f2f2',
+    },
+    touchableArea: {
+        flex: 1,
+    },
+    image: {
+        width: '100%',
+        aspectRatio: 1,
+        borderBottomWidth: 1,
+        borderColor: '#f2f2f2',
+    },
+    infoContainer: {
+        padding: 12,
+    },
+    title: {
+        fontSize: 14,
+        fontWeight: 'bold',
+        color: '#333',
+    },
+    price: {
+        fontSize: 14,
+        color: '#666',
+        marginTop: 5,
+    },
+});

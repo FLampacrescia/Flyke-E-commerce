@@ -1,29 +1,79 @@
-import { faTrash } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useOrder } from "../../context/OrderContext";
-import QuantityButton from "../Buttons/QuantityButton/QuantityButton";
+import React from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { useDispatch } from 'react-redux';
+import { updateItemQuantity, removeItem } from '../../store/slices/cartSlice';
+import QuantityButton from '../Buttons/QuantityButton/QuantityButton';
 import config from '../../config/env.config';
+import { Ionicons } from '@expo/vector-icons';
 
+export default function CartProductUnit({ product }) {
+  const dispatch = useDispatch();
 
-export default function CartProductUnit( { product }) {
+  const handleUpdateQuantity = (newQuantity) => {
+    dispatch(updateItemQuantity({ itemId: product._id, quantity: newQuantity }));
+  };
 
-    const { updateQuantity, removeFromCart } = useOrder();
-    
-    return (
-        <>
-            <tr className="cart-row" key={product._id}>
-                <td className="cart-image-cell"><img src={`${config.FILES_URL}/products/${product.image}`} alt={product.title} className="cart-product-image" /></td>
-                <td className="cart-product-details">
-                    <span className="cart-product-title">{product.title}</span>
-                    <QuantityButton classAdd="cart-quantity-btn" classAdd2="cart-quantity-input" product={product} updateQuantity={updateQuantity} isInCart={true}/>
-                </td>
-                <td className="cart-summary">
-                    <span className="cart-actions">
-                        <FontAwesomeIcon icon={faTrash} className="remove-btn" onClick={() => removeFromCart(product._id)} />
-                    </span>
-                    <span className="cart-product-total">${new Intl.NumberFormat('es-AR').format(product.price * product.quantity)}</span>
-                </td>
-            </tr>
-        </>
-    )
+  const handleRemoveItem = () => {
+    dispatch(removeItem(product._id));
+  };
+
+  return (
+    <View style={styles.container}>
+      <Image
+        source={{ uri: `${config.FILES_URL}/products/${product.image}` }}
+        style={styles.productImage}
+      />
+      <View style={styles.detailsContainer}>
+        <Text style={styles.productTitle}>{product.title}</Text>
+        <QuantityButton
+          product={product}
+          updateQuantity={handleUpdateQuantity}
+          isInCart={true}
+        />
+      </View>
+      <View style={styles.summaryContainer}>
+        <TouchableOpacity onPress={handleRemoveItem}>
+          <Ionicons name="trash-outline" size={24} color="red" />
+        </TouchableOpacity>
+        <Text style={styles.productTotal}>
+          ${new Intl.NumberFormat('es-AR').format(product.price * product.quantity)}
+        </Text>
+      </View>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  productImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+  },
+  detailsContainer: {
+    flex: 1,
+    marginLeft: 10,
+    justifyContent: 'space-between',
+  },
+  productTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  summaryContainer: {
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    height: '100%',
+  },
+  productTotal: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginTop: 10,
+  },
+});

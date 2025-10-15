@@ -1,57 +1,86 @@
-import { useOrder } from "../../../context/OrderContext";
-import "./QuantityButton.css";
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 
-export default function QuantityButton({ classAdd, classAdd2, product, isInCart = false }) {
-    const {
-        updateQuantity,
-        selectedQuantity,
-        setSelectedQuantity
-    } = useOrder();
+export default function QuantityButton({ product, updateQuantity, isInCart = false }) {
+  // Estado local si no está en el carrito (ej. en la página de detalles del producto)
+  const [localQuantity, setLocalQuantity] = useState(1);
 
-    const quantity = isInCart ? product.quantity : selectedQuantity;
+  const quantity = isInCart ? product.quantity : localQuantity;
 
-    const handleDecrement = () => {
-        if (isInCart) {
-            updateQuantity(product._id, product.quantity - 1);
-        } else {
-            setSelectedQuantity(Math.max(1, selectedQuantity - 1));
-        }
-    };
+  const handleDecrement = () => {
+    const newQuantity = Math.max(1, quantity - 1);
+    if (isInCart) {
+      updateQuantity(newQuantity);
+    } else {
+      setLocalQuantity(newQuantity);
+    }
+  };
 
-    const handleIncrement = () => {
-        if (isInCart) {
-            updateQuantity(product._id, product.quantity + 1);
-        } else {
-            setSelectedQuantity(selectedQuantity + 1);
-        }
-    };
+  const handleIncrement = () => {
+    const newQuantity = quantity + 1;
+    if (isInCart) {
+      updateQuantity(newQuantity);
+    } else {
+      setLocalQuantity(newQuantity);
+    }
+  };
 
-    const handleInputChange = (e) => {
-        const value = parseInt(e.target.value);
-        if (isInCart) {
-            updateQuantity(product._id, isNaN(value) ? 1 : value);
-        } else {
-            setSelectedQuantity(isNaN(value) ? 1 : value);
-        }
-    };
+  const handleInputChange = (text) => {
+    const value = parseInt(text, 10);
+    const newQuantity = isNaN(value) || value < 1 ? 1 : value;
+    if (isInCart) {
+      updateQuantity(newQuantity);
+    } else {
+      setLocalQuantity(newQuantity);
+    }
+  };
 
-    return (
-        <div className="quantity-btn-main-container">
-            <button className={`${classAdd} quantity-btn sub`} onClick={handleDecrement}>
-                <span className="quantity-btn-text-sub">-</span>
-            </button>
-            <input
-                type="number"
-                className={`${classAdd2} quantity-input`}
-                value={quantity}
-                onChange={handleInputChange}
-                min="1"
-            />
-            <button className={`${classAdd} quantity-btn add`} onClick={handleIncrement}>
-                <span className="quantity-btn-text-add">+</span>
-            </button>
-        </div>
-    );
+  return (
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.button} onPress={handleDecrement}>
+        <Text style={styles.buttonText}>-</Text>
+      </TouchableOpacity>
+      <TextInput
+        style={styles.input}
+        value={String(quantity)}
+        onChangeText={handleInputChange}
+        keyboardType="number-pad"
+        textAlign="center"
+      />
+      <TouchableOpacity style={styles.button} onPress={handleIncrement}>
+        <Text style={styles.buttonText}>+</Text>
+      </TouchableOpacity>
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  button: {
+    width: 30,
+    height: 30,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 5,
+  },
+  buttonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  input: {
+    width: 40,
+    height: 30,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 5,
+    paddingHorizontal: 5,
+  },
+});
 
 

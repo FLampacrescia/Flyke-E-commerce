@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "FlykeEcommerce",
+    "slug": "FlykeEcommerce",
+    "plugins": [
+      "expo-sqlite"
+    ]
+  }
+}

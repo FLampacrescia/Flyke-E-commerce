@@ -1,68 +1,71 @@
-import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from "../../../../hooks/useTranslations";
-import { useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 
-export default function MyAccountMobileHeader({ variant }) {
-    const location = useLocation();
-    const navigate = useNavigate();
+export default function MyAccountMobileHeader() {
+    const navigation = useNavigation();
+    const route = useRoute();
     const { t } = useTranslation();
 
-    const sections = [
-        { label: t('myaccount_navbar_profile_section_subtitle'), path: "/my-account/profile" },
-        { label: t('myaccount_navbar_orders_section_subtitle'), path: "/my-account/orders" },
-        { label: t('myaccount_navbar_wishlist_section_subtitle'), path: "/my-account/wishlist" },
-        { label: t('myaccount_navbar_addresses_section_subtitle'), path: "/my-account/user-addresses" },
-    ];
+    // Map route names to titles
+    const sectionTitles = {
+        'MyAccount': t('myaccount_main_title'),
+        'MyProfile': t('myaccount_navbar_profile_section_subtitle'),
+        'MyOrders': t('myaccount_navbar_orders_section_subtitle'),
+        'Wishlist': t('myaccount_navbar_wishlist_section_subtitle'),
+        'UserAddresses': t('myaccount_navbar_addresses_section_subtitle'),
+    };
 
-    const currentSection = sections.find(section => section.path === location.pathname);
-    const isRoot = location.pathname === "/my-account";
+    const currentTitle = sectionTitles[route.name] || '';
+    const canGoBack = navigation.canGoBack();
 
     return (
-        <div className="my-account-mobile-header-wrapper">
-            <AnimatePresence mode="wait" initial={false}>
-                {isRoot ? (
-                    variant === "MyAccountTitle" ? (
-                        <motion.div
-                            key="title"
-                            className="my-account-mobile-header-container my-account-mobile-header-account-main-page"
-                            initial={{ opacity: 0, x: 30 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            transition={{ duration: 0.4, delay: 0.4, ease: [0.6, 0.05, 0.55, 1] }}
-                        >
-                            <h2 className="my-account-mobile-title my-account-mobile-upscale-title">
-                                {t('myaccount_main_title')}
-                            </h2>
-                        </motion.div>
-                    ) : (
-                        <motion.div
-                            key="placeholder"
-                            className="my-account-mobile-header-container header-placeholder"
-                            initial={false}
-                        />
-                    )
-                ) : (
-                    <motion.div
-                        key={location.pathname}
-                        className="my-account-mobile-header-container"
-                            initial={{ opacity: 0, x: 30 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                        transition={{ duration: 0.4, delay: 0.2, ease: [0.6, 0.05, 0.55, 1] }}
-                    >
-                        <button
-                            className="chevron-toggle my-account-chevron"
-                            aria-label={t('myaccount_go_back_chevron')}
-                            onClick={() => navigate("/my-account")}
-                        >
-                            <FontAwesomeIcon icon={faChevronLeft} />
-                        </button>
-                        <h2 className="my-account-mobile-title">{currentSection?.label}</h2>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </div>
+        <View style={styles.headerContainer}>
+            {canGoBack && (
+                <TouchableOpacity
+                    style={styles.backButton}
+                    onPress={() => navigation.goBack()}
+                >
+                    <Icon name="chevron-left" size={20} color="#333" />
+                </TouchableOpacity>
+            )}
+            <Text style={[styles.title, !canGoBack && styles.titleCentered]}>
+                {currentTitle}
+            </Text>
+            {/* This empty view helps in centering the title when the back button is present */}
+            {canGoBack && <View style={styles.placeholder} />}
+        </View>
     );
 }
+
+const styles = StyleSheet.create({
+    headerContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 15,
+        paddingVertical: 12,
+        backgroundColor: '#fff',
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
+        height: 60, // Standard header height
+    },
+    backButton: {
+        padding: 5,
+    },
+    title: {
+        flex: 1,
+        textAlign: 'center',
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#333',
+    },
+    titleCentered: {
+        textAlign: 'left', // If no back button, title aligns left
+    },
+    placeholder: {
+        width: 25, // Same width as back button icon + padding
+    },
+});

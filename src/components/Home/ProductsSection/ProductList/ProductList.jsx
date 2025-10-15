@@ -3,13 +3,11 @@ import { useTranslation } from '../../../../hooks/useTranslations';
 import config from '../../../../config/env.config';
 import ProductCard from "../ProductCard/ProductCard";
 import api from "../../../../utils/axiosInstance";
-import CircleLoader from "../../../Common/Loaders/CircleLoader/CircleLoader";
+import { View, Text, FlatList, ActivityIndicator, StyleSheet } from "react-native";
 
 export default function ProductList() {
-
     const [products, setProducts] = useState([]);
     const [loadingProducts, setLoadingProducts] = useState(true);
-
     const { t } = useTranslation();
 
     useEffect(() => {
@@ -21,6 +19,7 @@ export default function ProductList() {
             setLoadingProducts(true);
             const response = await api.get(`${config.API_URL}/products`);
             const products = response.data.products;
+            // Using a timeout to simulate network latency, can be removed.
             setTimeout(() => {
                 setProducts(products);
                 setLoadingProducts(false);
@@ -31,17 +30,43 @@ export default function ProductList() {
         }
     }
     
+    if (loadingProducts) {
+        return (
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color="#0000ff" />
+                <Text style={styles.loadingText}>{t('loader_loading_products_message')}</Text>
+            </View>
+        );
+    }
+
     return (
-        <div className="product-container">
-            {loadingProducts ? (
-                <div className="product-loading-container">
-                    <CircleLoader classAdd="circle-loader-local-use" />
-                    <p className="product-loading-message">{t('loader_loading_products_message')}</p>
-                </div>
-            ) : (
-                products?.map((product) => (
-                    <ProductCard key={product._id} product={product} /> ))
-            )}
-        </div>
-    )
+        <FlatList
+            data={products}
+            renderItem={({ item }) => <ProductCard product={item} />}
+            keyExtractor={(item) => item._id}
+            style={styles.list}
+            numColumns={2} // Display products in a 2-column grid
+            columnWrapperStyle={styles.row}
+        />
+    );
 }
+
+const styles = StyleSheet.create({
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: 20,
+    },
+    loadingText: {
+        marginTop: 10,
+        fontSize: 16,
+    },
+    list: {
+        paddingHorizontal: 5,
+    },
+    row: {
+        flex: 1,
+        justifyContent: "space-around",
+    }
+});

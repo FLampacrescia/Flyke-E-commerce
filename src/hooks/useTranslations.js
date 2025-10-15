@@ -1,8 +1,8 @@
-import { useLanguage } from '../context/LanguageContext';
+import { useSelector } from 'react-redux';
 import { translations } from '../other/i18n/translations';
 
 export const useTranslation = () => {
-    const { language } = useLanguage();
+    const language = useSelector((state) => state.language.language);
 
     const t = (key, vars = {}) => {
         let translation = translations[language][key] || key;
