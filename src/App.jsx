@@ -19,8 +19,14 @@ import Wishlist from "./pages/Wishlist/Wishlist";
 import MyAccountProfileSection from "./components/MyAccount/MyAccountProfileSection/MyAccountProfileSection"
 import MyAccountOrdersSection from "./components/MyAccount/MyAccountOrdersSection/MyAccountOrdersSection";
 import NotFound from "./pages/NotFound/NotFound";
+import { useLocation } from 'react-router-dom';
 
 export default function App() {
+
+  const location = useLocation();
+  console.log(location);
+  
+
   return (
     <>
     <MainHeader />
@@ -86,7 +92,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    <Footer />
+    {!location.pathname.includes("/login") && <Footer />}
       </>
   );
 }
