@@ -88,6 +88,12 @@ export function UserProvider({ children }) {
         }
     }
 
+    useEffect(() => {
+    if (token) {
+        getUserData(); 
+    }
+}, [token]);
+
     return (
         <UserContext.Provider value={{ user, token, isAdmin, login, logout, getUserData, updateProfileImage }}>
             {children}

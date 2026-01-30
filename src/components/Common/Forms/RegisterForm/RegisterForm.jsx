@@ -38,10 +38,9 @@ export default function RegisterForm() {
         };
         
         try {
-            const response = await api.post(`${config.API_URL}/register`, newUser);
+            await api.post(`${config.API_URL}/register`, newUser);
 
             toast.success("Registro exitoso!");
-            console.log(`${t('register_success_log')}`, response.data);
             
             reset();
         } catch (error) {

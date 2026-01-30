@@ -24,6 +24,9 @@ export default function MainHeader() {
     const { language, toggleLanguage } = useLanguage();
     const navigateWithPrefetch = useNavigateWithPrefetch();
 
+    // console.log(`La imagen de usuario es : ${user.profileImage}`);
+    
+
     const { t } = useTranslation();
 
     const handleAvatarClick = () => {
